@@ -11,9 +11,9 @@ frontend/dist/
 backend/target/
 
 # Local storage & backups
-backend/storage/
-storage/
-backups/
+/backend/storage/
+/storage/
+/backups/
 
 # OS & Editor files
 .DS_Store
