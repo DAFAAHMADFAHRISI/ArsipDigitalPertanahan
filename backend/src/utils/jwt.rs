@@ -6,7 +6,7 @@ use crate::utils::error::{AppError, AppResult};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Claims {
-    pub sub: u64,
+    pub sub: i64,
     pub email: String,
     pub name: String,
     pub role: String,
@@ -15,7 +15,7 @@ pub struct Claims {
 }
 
 pub fn generate_jwt(
-    user_id: u64,
+    user_id: i64,
     email: &str,
     name: &str,
     role: &str,

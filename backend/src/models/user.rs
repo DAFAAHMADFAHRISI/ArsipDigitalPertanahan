@@ -5,8 +5,8 @@ use validator::Validate;
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
 pub struct UserWithRole {
-    pub id: u64,
-    pub role_id: u64,
+    pub id: i64,
+    pub role_id: i64,
     pub role_name: String,
     pub name: String,
     pub email: String,
@@ -19,7 +19,7 @@ pub struct UserWithRole {
 
 #[derive(Debug, Serialize, FromRow)]
 pub struct RoleItem {
-    pub id: u64,
+    pub id: i64,
     pub name: String,
     pub description: Option<String>,
 }
@@ -45,7 +45,7 @@ pub struct RegisterRequest {
 
 #[derive(Debug, Deserialize, Validate)]
 pub struct UpdateUserRoleRequest {
-    pub role_id: u64,
+    pub role_id: i64,
     pub is_active: Option<bool>,
 }
 
@@ -57,7 +57,7 @@ pub struct AuthResponse {
 
 #[derive(Debug, Serialize, Clone)]
 pub struct UserProfile {
-    pub id: u64,
+    pub id: i64,
     pub name: String,
     pub email: String,
     pub role: String,

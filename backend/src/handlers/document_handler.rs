@@ -106,7 +106,7 @@ pub async fn list_documents(
     let offset = (page - 1) * per_page;
 
     let (items, total) = document_repo::search_documents(&state.db, &query, per_page, offset).await?;
-    let total_pages = ((total as f64) / (per_page as f64)).ceil().max(1.0) as u64;
+    let total_pages = ((total as f64) / (per_page as f64)).ceil().max(1.0) as i64;
 
     Ok(ApiResponse::ok(
         "Daftar dokumen berhasil dimuat",
@@ -123,7 +123,7 @@ pub async fn list_documents(
 pub async fn get_document(
     _auth: AuthUser,
     State(state): State<AppState>,
-    Path(id): Path<u64>,
+    Path(id): Path<i64>,
 ) -> AppResult<Json<ApiResponse<DocumentListItem>>> {
     let doc = document_repo::get_document_by_id(&state.db, id)
         .await?
@@ -135,7 +135,7 @@ pub async fn get_document(
 pub async fn update_metadata(
     auth: AuthUser,
     State(state): State<AppState>,
-    Path(id): Path<u64>,
+    Path(id): Path<i64>,
     Json(payload): Json<DocumentMetadataInput>,
 ) -> AppResult<Json<ApiResponse<DocumentListItem>>> {
     auth.require_roles(&["admin", "petugas", "verifikator"])?;
@@ -178,7 +178,7 @@ pub async fn update_metadata(
 pub async fn preview_document(
     auth: AuthUser,
     State(state): State<AppState>,
-    Path(id): Path<u64>,
+    Path(id): Path<i64>,
     Query(params): Query<std::collections::HashMap<String, String>>,
 ) -> AppResult<Response> {
     let doc = document_repo::get_document_by_id(&state.db, id)
@@ -235,7 +235,7 @@ use axum::response::IntoResponse;
 pub async fn list_versions(
     _auth: AuthUser,
     State(state): State<AppState>,
-    Path(id): Path<u64>,
+    Path(id): Path<i64>,
 ) -> AppResult<Json<ApiResponse<Vec<DocumentVersionItem>>>> {
     let versions = document_repo::list_document_versions(&state.db, id).await?;
     Ok(ApiResponse::ok("Riwayat versi dokumen berhasil dimuat", versions))
@@ -244,7 +244,7 @@ pub async fn list_versions(
 pub async fn create_version(
     auth: AuthUser,
     State(state): State<AppState>,
-    Path(id): Path<u64>,
+    Path(id): Path<i64>,
     mut multipart: Multipart,
 ) -> AppResult<(StatusCode, Json<ApiResponse<serde_json::Value>>)> {
     auth.require_roles(&["admin", "petugas"])?;
@@ -294,7 +294,7 @@ pub async fn create_version(
 pub async fn restore_version(
     auth: AuthUser,
     State(state): State<AppState>,
-    Path((id, version_id)): Path<(u64, u64)>,
+    Path((id, version_id)): Path<(i64, i64)>,
 ) -> AppResult<(StatusCode, Json<ApiResponse<serde_json::Value>>)> {
     auth.require_roles(&["admin", "petugas"])?;
 

@@ -4,13 +4,13 @@ use sqlx::FromRow;
 
 #[derive(Debug, Serialize, FromRow)]
 pub struct AuditLogItem {
-    pub id: u64,
-    pub user_id: Option<u64>,
+    pub id: i64,
+    pub user_id: Option<i64>,
     pub user_name: Option<String>,
     pub user_email: Option<String>,
     pub action: String,
     pub entity_type: String,
-    pub entity_id: Option<u64>,
+    pub entity_id: Option<i64>,
     pub old_values: Option<serde_json::Value>,
     pub new_values: Option<serde_json::Value>,
     pub ip_address: Option<String>,
@@ -39,7 +39,7 @@ pub struct TypeYearStat {
 
 #[derive(Debug, Serialize, FromRow)]
 pub struct RecentUploadStat {
-    pub id: u64,
+    pub id: i64,
     pub document_code: String,
     pub document_type: String,
     pub status: String,

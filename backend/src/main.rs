@@ -11,7 +11,7 @@ mod storage;
 mod utils;
 
 use axum::http::{header, Method};
-use sqlx::mysql::MySqlPoolOptions;
+use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
 use tokio::net::TcpListener;
 use tower_http::cors::CorsLayer;
@@ -22,6 +22,8 @@ use crate::classification::RuleBasedClassifier;
 use crate::config::{AppConfig, AppState};
 use crate::ocr::tesseract::TesseractOcr;
 use crate::storage::local::LocalStorage;
+use crate::storage::supabase::SupabaseStorage;
+use crate::storage::StorageProvider;
 
 #[tokio::main]
 async fn main() {
@@ -37,20 +39,37 @@ async fn main() {
 
     let config = AppConfig::from_env().expect("Konfigurasi environment tidak valid");
 
-    tracing::info!("Menghubungkan ke MySQL database...");
-    let db = MySqlPoolOptions::new()
-        .max_connections(15)
+    tracing::info!("Menghubungkan ke PostgreSQL (Supabase)...");
+    let db = PgPoolOptions::new()
+        .max_connections(10)
         .connect(&config.database_url)
         .await
-        .expect("Gagal terhubung ke MySQL 8");
+        .expect("Gagal terhubung ke PostgreSQL");
 
-    tracing::info!("Menjalankan migrasi SQLx...");
-    sqlx::migrate!("./migrations")
-        .run(&db)
-        .await
-        .expect("Gagal menjalankan migrasi database");
+    if config.run_migrations {
+        tracing::info!("Menjalankan migrasi SQLx...");
+        sqlx::migrate!("./migrations")
+            .run(&db)
+            .await
+            .expect("Gagal menjalankan migrasi database");
+    }
 
-    let storage = Arc::new(LocalStorage::new(&config.storage_local_path));
+    let storage: Arc<dyn StorageProvider> =
+        if config.storage_provider.eq_ignore_ascii_case("supabase") {
+            tracing::info!(
+                "Menggunakan Supabase Storage (bucket: {})",
+                config.supabase_storage_bucket
+            );
+            Arc::new(SupabaseStorage::new(
+                config.supabase_url.clone(),
+                config.supabase_secret_key.clone(),
+                config.supabase_storage_bucket.clone(),
+            ))
+        } else {
+            tracing::info!("Menggunakan Local Storage ({})", config.storage_local_path);
+            Arc::new(LocalStorage::new(&config.storage_local_path))
+        };
+
     let ocr = Arc::new(TesseractOcr::new(
         config.tesseract_cmd.clone(),
         config.tesseract_lang.clone(),

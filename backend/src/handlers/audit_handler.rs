@@ -13,8 +13,8 @@ use crate::utils::error::{ApiResponse, AppResult};
 
 #[derive(Deserialize)]
 pub struct AuditQuery {
-    pub page: Option<u64>,
-    pub per_page: Option<u64>,
+    pub page: Option<i64>,
+    pub per_page: Option<i64>,
 }
 
 pub async fn list_audit_logs(
@@ -29,7 +29,7 @@ pub async fn list_audit_logs(
     let offset = (page - 1) * per_page;
 
     let (items, total) = audit_repo::list_audit_logs(&state.db, per_page, offset).await?;
-    let total_pages = ((total as f64) / (per_page as f64)).ceil().max(1.0) as u64;
+    let total_pages = ((total as f64) / (per_page as f64)).ceil().max(1.0) as i64;
 
     Ok(ApiResponse::ok(
         "Audit log berhasil dimuat",

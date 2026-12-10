@@ -58,7 +58,7 @@ pub fn validate_uploaded_file(
 
 pub async fn process_new_document_upload(
     state: &AppState,
-    user_id: u64,
+    user_id: i64,
     file: UploadedFilePayload,
     mut metadata: DocumentMetadataInput,
 ) -> AppResult<UploadDocumentResult> {
@@ -165,7 +165,7 @@ pub async fn process_new_document_upload(
         &file.original_name,
         &stored_path,
         &file.mime_type,
-        file.bytes.len() as u64,
+        file.bytes.len() as i64,
         &sha256,
         meta_snapshot,
         Some("Upload awal dokumen"),
@@ -224,11 +224,11 @@ pub async fn process_new_document_upload(
 
 pub async fn upload_new_version(
     state: &AppState,
-    user_id: u64,
-    document_id: u64,
+    user_id: i64,
+    document_id: i64,
     file: UploadedFilePayload,
     change_note: Option<String>,
-) -> AppResult<u64> {
+) -> AppResult<i64> {
     validate_uploaded_file(&file, state.config.max_upload_size_bytes)?;
 
     let existing = document_repo::get_document_by_id(&state.db, document_id)
@@ -265,7 +265,7 @@ pub async fn upload_new_version(
         &file.original_name,
         &stored_path,
         &file.mime_type,
-        file.bytes.len() as u64,
+        file.bytes.len() as i64,
         &sha256,
         Some(snapshot),
         change_note.as_deref().or(Some("Pembaruan versi file")),
@@ -298,10 +298,10 @@ pub async fn upload_new_version(
 
 pub async fn restore_version(
     state: &AppState,
-    user_id: u64,
-    document_id: u64,
-    target_version_id: u64,
-) -> AppResult<u64> {
+    user_id: i64,
+    document_id: i64,
+    target_version_id: i64,
+) -> AppResult<i64> {
     let target = document_repo::get_version_by_id(&state.db, document_id, target_version_id)
         .await?
         .ok_or_else(|| AppError::NotFound("Versi dokumen tidak ditemukan".to_string()))?;

@@ -5,10 +5,10 @@ use validator::Validate;
 
 #[derive(Debug, Serialize, FromRow)]
 pub struct ClassificationQueueItem {
-    pub classification_id: u64,
-    pub document_id: u64,
+    pub classification_id: i64,
+    pub document_id: i64,
     pub document_code: String,
-    pub version_id: u64,
+    pub version_id: i64,
     pub original_file_name: String,
     pub mime_type: String,
     pub ocr_text: Option<String>,

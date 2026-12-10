@@ -1,6 +1,6 @@
 use std::env;
 use std::sync::Arc;
-use sqlx::MySqlPool;
+use sqlx::PgPool;
 
 use crate::classification::DocumentClassifier;
 use crate::ocr::OcrEngine;
@@ -9,12 +9,16 @@ use crate::storage::StorageProvider;
 #[derive(Clone, Debug)]
 pub struct AppConfig {
     pub database_url: String,
+    pub run_migrations: bool,
     pub server_host: String,
     pub server_port: u16,
     pub jwt_secret: String,
     pub jwt_expires_in_hours: i64,
     pub storage_provider: String,
     pub storage_local_path: String,
+    pub supabase_url: String,
+    pub supabase_secret_key: String,
+    pub supabase_storage_bucket: String,
     pub max_upload_size_bytes: usize,
     pub tesseract_cmd: String,
     pub tesseract_lang: String,
@@ -34,10 +38,16 @@ impl AppConfig {
             .parse()
             .unwrap_or(25);
 
+        let run_migrations = env::var("RUN_MIGRATIONS")
+            .unwrap_or_else(|_| "false".to_string())
+            .eq_ignore_ascii_case("true");
+
         Ok(Self {
             database_url,
-            server_host: env::var("SERVER_HOST").unwrap_or_else(|_| "127.0.0.1".to_string()),
-            server_port: env::var("SERVER_PORT")
+            run_migrations,
+            server_host: env::var("SERVER_HOST").unwrap_or_else(|_| "0.0.0.0".to_string()),
+            server_port: env::var("PORT")
+                .or_else(|_| env::var("SERVER_PORT"))
                 .unwrap_or_else(|_| "8080".to_string())
                 .parse()
                 .unwrap_or(8080),
@@ -49,6 +59,10 @@ impl AppConfig {
             storage_provider: env::var("STORAGE_PROVIDER").unwrap_or_else(|_| "local".to_string()),
             storage_local_path: env::var("STORAGE_LOCAL_PATH")
                 .unwrap_or_else(|_| "./storage/documents".to_string()),
+            supabase_url: env::var("SUPABASE_URL").unwrap_or_default(),
+            supabase_secret_key: env::var("SUPABASE_SECRET_KEY").unwrap_or_default(),
+            supabase_storage_bucket: env::var("SUPABASE_STORAGE_BUCKET")
+                .unwrap_or_else(|_| "arsip-pertanahan".to_string()),
             max_upload_size_bytes: max_upload_mb * 1024 * 1024,
             tesseract_cmd: env::var("TESSERACT_CMD").unwrap_or_else(|_| "tesseract".to_string()),
             tesseract_lang: env::var("TESSERACT_LANG").unwrap_or_else(|_| "ind+eng".to_string()),
@@ -64,7 +78,7 @@ impl AppConfig {
 
 #[derive(Clone)]
 pub struct AppState {
-    pub db: MySqlPool,
+    pub db: PgPool,
     pub config: AppConfig,
     pub storage: Arc<dyn StorageProvider>,
     pub ocr: Arc<dyn OcrEngine>,

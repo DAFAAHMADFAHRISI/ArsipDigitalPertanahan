@@ -23,7 +23,7 @@ pub async fn list_pending(
 pub async fn verify(
     auth: AuthUser,
     State(state): State<AppState>,
-    Path(id): Path<u64>,
+    Path(id): Path<i64>,
     Json(payload): Json<VerifyClassificationRequest>,
 ) -> AppResult<Json<ApiResponse<serde_json::Value>>> {
     auth.require_roles(&["admin", "verifikator"])?;

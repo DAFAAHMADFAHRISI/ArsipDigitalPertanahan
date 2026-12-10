@@ -10,7 +10,7 @@ use crate::utils::jwt::{verify_jwt, Claims};
 
 #[derive(Debug, Clone)]
 pub struct AuthUser {
-    pub id: u64,
+    pub id: i64,
     pub email: String,
     pub name: String,
     pub role: String,

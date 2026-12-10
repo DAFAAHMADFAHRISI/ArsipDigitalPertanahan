@@ -7,7 +7,7 @@ pub struct ExtractedEntities {
     pub jenis_hak: Option<String>,
     pub nib: Option<String>,
     pub nomor_surat_ukur: Option<String>,
-    pub tahun_surat_ukur: Option<u16>,
+    pub tahun_surat_ukur: Option<i16>,
     pub desa_kelurahan: Option<String>,
     pub kecamatan: Option<String>,
     pub kabupaten_kota: Option<String>,
@@ -52,7 +52,7 @@ pub fn extract_land_entities(ocr_text: &str) -> ExtractedEntities {
         ocr_text,
         r"(?i)(?:Tahun|Thn\.?)\s*[:\-]?\s*((?:19|20)\d{2})\b",
     ) {
-        if let Ok(year) = year_str.parse::<u16>() {
+        if let Ok(year) = year_str.parse::<i16>() {
             entities.tahun_surat_ukur = Some(year);
         }
     }

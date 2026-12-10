@@ -30,7 +30,7 @@ pub async fn list_roles(
 pub async fn update_user_role(
     auth: AuthUser,
     State(state): State<AppState>,
-    Path(id): Path<u64>,
+    Path(id): Path<i64>,
     Json(payload): Json<UpdateUserRoleRequest>,
 ) -> AppResult<Json<ApiResponse<UserWithRole>>> {
     auth.require_roles(&["admin"])?;

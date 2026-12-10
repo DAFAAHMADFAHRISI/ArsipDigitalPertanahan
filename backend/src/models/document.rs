@@ -19,14 +19,6 @@ impl DocumentType {
             Self::Lainnya => "LAINNYA",
         }
     }
-
-    pub fn from_db(val: &str) -> Self {
-        match val {
-            "SURAT_UKUR" => Self::SuratUkur,
-            "GAMBAR_UKUR" => Self::GambarUkur,
-            _ => Self::Lainnya,
-        }
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, Validate)]
@@ -39,7 +31,7 @@ pub struct DocumentMetadataInput {
     pub nib: Option<String>,
     #[validate(length(max = 100))]
     pub nomor_surat_ukur: Option<String>,
-    pub tahun_surat_ukur: Option<u16>,
+    pub tahun_surat_ukur: Option<i16>,
     #[validate(length(max = 150))]
     pub desa_kelurahan: Option<String>,
     #[validate(length(max = 150))]
@@ -53,22 +45,22 @@ pub struct DocumentMetadataInput {
 
 #[derive(Debug, Serialize, FromRow)]
 pub struct DocumentListItem {
-    pub id: u64,
+    pub id: i64,
     pub document_code: String,
     pub document_type: String,
     pub status: String,
-    pub current_version_id: Option<u64>,
-    pub version_number: Option<u32>,
+    pub current_version_id: Option<i64>,
+    pub version_number: Option<i32>,
     pub original_file_name: Option<String>,
     pub mime_type: Option<String>,
-    pub file_size: Option<u64>,
-    pub uploaded_by: u64,
+    pub file_size: Option<i64>,
+    pub uploaded_by: i64,
     pub uploader_name: String,
     pub nomor_hak: Option<String>,
     pub jenis_hak: Option<String>,
     pub nib: Option<String>,
     pub nomor_surat_ukur: Option<String>,
-    pub tahun_surat_ukur: Option<u16>,
+    pub tahun_surat_ukur: Option<i16>,
     pub desa_kelurahan: Option<String>,
     pub kecamatan: Option<String>,
     pub kabupaten_kota: Option<String>,
@@ -81,18 +73,18 @@ pub struct DocumentListItem {
 
 #[derive(Debug, Serialize, FromRow)]
 pub struct DocumentVersionItem {
-    pub id: u64,
-    pub document_id: u64,
-    pub version_number: u32,
+    pub id: i64,
+    pub document_id: i64,
+    pub version_number: i32,
     pub stored_file_name: String,
     pub original_file_name: String,
     pub file_path: String,
     pub mime_type: String,
-    pub file_size: u64,
+    pub file_size: i64,
     pub sha256_hash: String,
     pub metadata_snapshot: Option<serde_json::Value>,
     pub change_note: Option<String>,
-    pub created_by: u64,
+    pub created_by: i64,
     pub creator_name: String,
     pub created_at: DateTime<Utc>,
 }
@@ -106,26 +98,26 @@ pub struct DocumentSearchQuery {
     pub nama_pemegang_hak: Option<String>,
     pub document_type: Option<String>,
     pub jenis_hak: Option<String>,
-    pub tahun: Option<u16>,
+    pub tahun: Option<i16>,
     pub desa_kelurahan: Option<String>,
     pub kecamatan: Option<String>,
     pub status: Option<String>,
-    pub page: Option<u64>,
-    pub per_page: Option<u64>,
+    pub page: Option<i64>,
+    pub per_page: Option<i64>,
 }
 
 #[derive(Debug, Serialize)]
 pub struct PaginatedResponse<T: Serialize> {
     pub items: Vec<T>,
     pub total: i64,
-    pub page: u64,
-    pub per_page: u64,
-    pub total_pages: u64,
+    pub page: i64,
+    pub per_page: i64,
+    pub total_pages: i64,
 }
 
 #[derive(Debug, Serialize)]
 pub struct UploadDocumentResult {
-    pub document_id: u64,
+    pub document_id: i64,
     pub document_code: String,
     pub original_file_name: String,
     pub predicted_type: String,
